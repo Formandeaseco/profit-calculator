@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form &amp; Ease — Profit Calculator V2</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--orange:#ff681e;--line:#363638;--muted:#b2b2b6}
+body{margin:0;background:#101011;color:#fafafa;font:16px Arial,sans-serif}
+main{width:min(1080px,92%);margin:auto;padding-bottom:40px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:78px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:.04em}
+.logo{width:34px;height:24px;background:repeating-linear-gradient(90deg,var(--orange) 0 8px,transparent 8px 12px);transform:skew(-21deg);margin-left:5px}
+small,footer,.tag{font: bold 12px monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.055em;margin:0}
+.title{margin:38px 0 28px}
+.tag{color:var(--orange);display:flex;align-items:center;gap:9px}
+.tag:before{content:"";background:currentColor;width:8px;height:8px;border-radius:50%}
+.grid{display:grid;grid-template-columns: 39fr 61fr;gap:20px}
+section,.hero,.metrics{border-radius:16px;background:#1b1b1d;border:1px solid var(--line);padding:28px;min-width:0}
+h2{font-size:21px;letter-spacing:-.03em;margin:0}
+button{border:1px solid #48484b;background:#252527;color:white;padding:9px 13px;border-radius:8px;cursor:pointer;font:bold 14px Arial}
+button:hover,button:focus-visible{border-color:var(--orange)}
+label{display:block;margin-top:23px;font-size:15px;font-weight:bold}
+.field{display:flex;align-items:center;gap:12px;padding:0 16px;background:#111113;border:1px solid #424245;border-radius:9px;color:var(--muted);margin-top:9px}
+.field:focus-within{outline:2px solid var(--orange)}
+input{background:none;color:white;border:0;outline:none;width:100%;min-width:0;padding:14px 0;font:bold 21px Arial}
+.error{display:block;color:#ff9886;font-size:14px;margin-top:5px}
+.field:has([aria-invalid=true]){border-color:#ff9886}
+.results{min-width:0;display:grid;gap:16px;grid-template-columns:100%}
+.hero{background:var(--orange);color:#160f09;position:relative;overflow:hidden;border:none;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.hero:before{content:"";position:absolute;inset:0 0 0 55%;background:repeating-linear-gradient(-60deg,#48170020 0 7px,transparent 7px 14px);mask-image:linear-gradient(90deg,transparent,black)}
+.hero div{position:relative;min-width:0}
+.hero small{color:inherit}
+strong{display:block;font-size:clamp(25px,3vw,36px);letter-spacing:-.045em;margin-top:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#profit{font-size:clamp(42px,5vw,64px)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metrics div+div{border-left:1px solid var(--line);padding-left:22px}
+.track{display:flex;gap:3px;height:14px;border-radius:4px;overflow:hidden;background:#38383b;margin:22px 0}
+.track i{flex:0 0 0}
+.key{font-size:15px;margin-top:13px;display:flex;align-items:center;gap:10px}
+.key i{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+b{margin-left:auto;overflow-wrap:anywhere;text-align:right}
+.unit{background:#e5e5e8}.platform{background:#929298}.net{background:var(--orange)}
+footer{margin-top:26px;font-size:11px;flex-wrap:wrap}
+footer:after{content:"";height:12px;width:88px;background:repeating-linear-gradient(-60deg,#555 0 4px,transparent 4px 8px)}
+@media(max-width:780px){.grid{grid-template-columns:100%}section,.hero,.metrics{padding:20px}.title{margin:24px 0}.hero{gap:14px}header{height:64px}.brand{font-size:14px}}
+@media(max-width:530px){.title{align-items:start;flex-direction:column}.metrics{gap:8px}.metrics div+div{padding-left:12px}small,.tag{font-size:11px}footer:after{display:none}label{margin-top:16px}input{padding:10px 0}}
+</style>
+<main>
+<header><div class="brand"><span class="logo"></span>FORM &amp; EASE CO.</div><small>Lab 001 / V2</small></header>
+<div class="row title"><h1>Profit Calculator</h1><span class="tag" id="status">Live results</span></div>
+<div class="grid">
+<section>
+<div class="row"><h2>Sales inputs</h2><button id="reset" title="Restore starting values">↺ Reset</button></div>
+<label for="price">Product price</label>
+<div class="field">$<input id="price" inputmode="decimal" value="14.99" aria-describedby="priceError"></div>
+<span class="error" id="priceError"></span>
+<label for="cost">Cost per unit</label>
+<div class="field">$<input id="cost" inputmode="decimal" value="2.00" aria-describedby="costError"></div>
+<span class="error" id="costError"></span>
+<label for="fee">Platform fee</label>
+<div class="field"><input id="fee" inputmode="decimal" value="10" aria-describedby="feeError">%</div>
+<span class="error" id="feeError"></span>
+<label for="qty">Units sold</label>
+<div class="field"><input id="qty" inputmode="numeric" value="50" aria-describedby="qtyError">units</div>
+<span class="error" id="qtyError"></span>
+</section>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="hero">
+<div><small>Net profit</small><strong id="profit"></strong></div>
+<div><small>Profit margin</small><strong id="margin"></strong></div>
+</div>
+<div class="metrics">
+<div><small>Revenue</small><strong id="revenue"></strong></div>
+<div><small>Total expenses</small><strong id="expenses"></strong></div>
+</div>
+<section>
+<h2 id="breakdown">Revenue breakdown</h2>
+<div class="track" aria-hidden="true"><i class="unit"></i><i class="platform"></i><i class="net"></i></div>
+<div class="key"><i class="unit"></i>Product costs<b id="products"></b></div>
+<div class="key"><i class="platform"></i>Platform fees<b id="fees"></b></div>
+<div class="key"><i class="net"></i><span id="netLabel">Net profit</span><b id="balance"></b></div>
+</section>
+</div>
+</div>
+<footer>USD / Margin is undefined at zero revenue</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const inputs = [...document.querySelectorAll('input')];
+const maxUnits = 1000000;
+const money = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+
+function validate(input) {
+  const value = input.value.trim();
+  const limit = input.id === 'fee' ? 100 : 1000000;
+  let error = '';
+  if (input.id === 'qty') {
+    if (!/^\d+$/.test(value) || Number(value) > maxUnits)
+      error = 'Enter a whole number from 0 to ' + maxUnits.toLocaleString('en-US') + '.';
+  } else if (!/^(?:\d+\.?\d{0,2}|\.\d{1,2})$/.test(value) || Number(value) > limit) {
+    error = 'Enter 0 to ' + limit.toLocaleString('en-US') + ' with up to two decimal places.';
+  }
+  input.setAttribute('aria-invalid', String(Boolean(error)));
+  byId(input.id + 'Error').textContent = error;
+  return !error;
+}
+
+// Work in cents. Round the fee once on the entire sale.
+function calculate(price, cost, fee, quantity) {
+  const revenue = Math.round(price * 100) * quantity;
+  const products = Math.round(cost * 100) * quantity;
+  const basisPoints = Math.round(fee * 100);
+  const fees = Number((BigInt(revenue) * BigInt(basisPoints) + 5000n) / 10000n);
+  const expenses = products + fees;
+  const profit = revenue - expenses;
+  return {revenue, products, fees, expenses, profit, balance:profit};
+}
+
+function update() {
+  const valid = inputs.map(validate).every(Boolean);
+  const totals = valid ? calculate(...inputs.map(input => Number(input.value))) : null;
+  byId('status').textContent = valid ? 'Live results' : 'Check inputs';
+  for (const id of ['revenue','products','fees','expenses','profit','balance'])
+    byId(id).textContent = valid ? money.format(totals[id] / 100) : '—';
+  byId('margin').textContent = totals?.revenue
+    ? (100 * totals.profit / totals.revenue).toFixed(2) + '%' : '—';
+
+  // When costs exceed sales, show how expenses are split.
+  const loss = valid && totals.profit < 0;
+  byId('breakdown').textContent = loss ? 'Expense breakdown' : 'Revenue breakdown';
+  byId('netLabel').textContent = loss ? 'Net loss' : 'Net profit';
+  const amounts = valid ? [totals.products, totals.fees, Math.max(0, totals.profit)] : [0,0,0];
+  document.querySelectorAll('.track i').forEach((bar,i) => {
+    bar.style.display = amounts[i] ? 'block' : 'none';
+    bar.style.flexGrow = amounts[i];
+  });
+}
+inputs.forEach(input => input.addEventListener('input', update));
+byId('reset').onclick = () => {
+  inputs.forEach(input => input.value = input.defaultValue);
+  update();
+};
+update();
+</script>
+</html>
